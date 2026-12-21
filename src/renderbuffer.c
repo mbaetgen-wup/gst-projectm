@@ -201,6 +201,7 @@ void rb_init_render_buffer(RBRenderBuffer *state, GstObject *plugin,
   if (g_once_init_enter(&_debug_initialized)) {
     GST_DEBUG_CATEGORY_INIT(renderbuffer_debug, "renderbuffer", 0,
                             "projectM visualizer plugin render buffer");
+    g_once_init_leave(&_debug_initialized, 1);
   }
 
   // context without ownership
