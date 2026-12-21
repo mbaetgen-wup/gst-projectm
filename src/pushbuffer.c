@@ -231,6 +231,7 @@ void pb_init_push_buffer(PBPushBuffer *state, BDBufferDisposal *buffer_cleanup,
   if (g_once_init_enter(&_debug_initialized)) {
     GST_DEBUG_CATEGORY_INIT(pushbuffer_debug, "pushbuffer", 0,
                             "projectM visualizer plugin push buffer");
+    g_once_init_leave(&_debug_initialized, 1);
   }
 
   state->buffer_disposal = buffer_cleanup;

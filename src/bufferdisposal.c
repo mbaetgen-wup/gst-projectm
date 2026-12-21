@@ -111,6 +111,7 @@ void bd_init_buffer_disposal(BDBufferDisposal *state,
   if (g_once_init_enter(&_debug_initialized)) {
     GST_DEBUG_CATEGORY_INIT(buffercleanup_debug, "buffercleanup", 0,
                             "projectM visualizer plugin buffer cleanup");
+    g_once_init_leave(&_debug_initialized, 1);
   }
 
   state->disposal_thread = NULL;
