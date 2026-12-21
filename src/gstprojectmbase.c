@@ -300,9 +300,29 @@ void gst_projectm_base_set_property(GObject *object,
   case PROP_PRESET_PATH:
     g_free(settings->preset_path);
     settings->preset_path = g_strdup(g_value_get_string(value));
-    priv->_preset_path = g_strdup(g_value_get_string(value));
-    priv->preset_changed = TRUE;
-    GST_INFO_OBJECT(object, "Loaded preset file: %s", settings->preset_path);    
+
+    // Load content of preset file. Saves time when switching to it inside the
+    // GL render context
+    g_free(priv->_preset_data);
+    priv->_preset_data = NULL;
+
+    if (settings->preset_path != NULL && *settings->preset_path != '\0') {
+        GError *error = NULL;
+        gsize length = 0;
+
+        if (!g_file_get_contents(settings->preset_path, &priv->_preset_data,
+                                 &length, &error)) {
+            GST_WARNING_OBJECT(object, "Could not load preset file: %s Error: %s",
+                               settings->preset_path, error->message);
+            g_clear_error(&error);
+            priv->_preset_data = NULL;
+        }
+        else {
+          GST_INFO_OBJECT(object, "Loaded preset file: %s",
+                          settings->preset_path);
+          priv->preset_changed = TRUE;
+        }
+    }
     break;
   case PROP_TEXTURE_DIR_PATH:
     g_free(settings->texture_dir_path);
@@ -686,7 +706,7 @@ void gst_projectm_base_fill_gl_memory_callback(GstBaseProjectMPrivate *priv,
 
   // Check if we need to load the new preset file
     if (priv->preset_changed) {
-      projectm_load_preset_file(priv->handle, priv->_preset_path, FALSE);
+      projectm_load_preset_data(priv->handle, priv->_preset_data, FALSE);
       priv->preset_changed = FALSE;
     }
 

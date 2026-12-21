@@ -58,7 +58,7 @@ struct _GstBaseProjectMPrivate {
 
   /*< private >*/
   gpointer _padding[GST_PADDING];
-  gchar *_preset_path;
+  gchar *_preset_data;
 };
 
 /**
