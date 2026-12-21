@@ -114,6 +114,15 @@ static void gst_projectm_base_handle_preset_change(bool is_hard_cut,
   }
 }
 
+static void gst_projectm_preset_switch_failed(const char *preset_filename,
+                                               const char *message,
+                                               void *user_data) {
+  (void)user_data;
+  g_printerr("*** PRESET SWITCH FAILED: %s | Error: %s\n",
+              preset_filename ? preset_filename : "(null)",
+              message ? message : "(no message)");
+}
+
 /**
  * Lookup GL function pointer through gst-gl.
  *
@@ -163,6 +172,10 @@ projectm_init(GObject *plugin, GstBaseProjectMSettings *settings,
   } else {
     GST_DEBUG_OBJECT(plugin, "Created projectM instance!");
   }
+
+  // Register preset switch failed callback to get shader compilation errors
+  projectm_set_preset_switch_failed_event_callback(
+      result.ret_handle, gst_projectm_preset_switch_failed, plugin);
 
   if (settings->enable_playlist) {
     GST_DEBUG_OBJECT(plugin, "Playlist enabled");
@@ -274,6 +287,7 @@ projectm_init(GObject *plugin, GstBaseProjectMSettings *settings,
 
 void gst_projectm_base_set_property(GObject *object,
                                     GstBaseProjectMSettings *settings,
+                                    GstBaseProjectMPrivate *priv,
                                     guint property_id, const GValue *value,
                                     GParamSpec *pspec) {
 
@@ -286,6 +300,9 @@ void gst_projectm_base_set_property(GObject *object,
   case PROP_PRESET_PATH:
     g_free(settings->preset_path);
     settings->preset_path = g_strdup(g_value_get_string(value));
+    priv->_preset_path = g_strdup(g_value_get_string(value));
+    priv->preset_changed = TRUE;
+    GST_INFO_OBJECT(object, "Loaded preset file: %s", settings->preset_path);    
     break;
   case PROP_TEXTURE_DIR_PATH:
     g_free(settings->texture_dir_path);
@@ -563,6 +580,8 @@ void gst_projectm_base_init(GstBaseProjectMSettings *settings,
 
   priv->first_frame_time = 0;
   priv->first_frame_received = FALSE;
+  priv->preset_changed = FALSE;
+
 
   g_mutex_init(&priv->projectm_lock);
 }
@@ -664,6 +683,12 @@ void gst_projectm_base_fill_gl_memory_callback(GstBaseProjectMPrivate *priv,
                                                GstBuffer *in_audio) {
 
   GST_PROJECTM_BASE_LOCK(priv);
+
+  // Check if we need to load the new preset file
+    if (priv->preset_changed) {
+      projectm_load_preset_file(priv->handle, priv->_preset_path, FALSE);
+      priv->preset_changed = FALSE;
+    }
 
   // get current gst sync time (pts) and set projectM time
   gdouble seconds_since_first_frame =

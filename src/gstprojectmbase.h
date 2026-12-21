@@ -12,6 +12,7 @@
 #include <gst/video/video-info.h>
 #include <projectM-4/playlist.h>
 #include <projectM-4/projectM.h>
+#include <projectM-4/callbacks.h>
 
 G_BEGIN_DECLS
 
@@ -53,9 +54,11 @@ struct _GstBaseProjectMPrivate {
 
   GstClockTime first_frame_time;
   gboolean first_frame_received;
+  gboolean preset_changed;
 
   /*< private >*/
   gpointer _padding[GST_PADDING];
+  gchar *_preset_path;
 };
 
 /**
@@ -85,6 +88,7 @@ typedef struct _GstBaseProjectMInitResult GstBaseProjectMInitResult;
  */
 void gst_projectm_base_set_property(GObject *object,
                                     GstBaseProjectMSettings *settings,
+                                    GstBaseProjectMPrivate *priv,
                                     guint property_id, const GValue *value,
                                     GParamSpec *pspec);
 
