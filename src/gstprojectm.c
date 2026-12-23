@@ -43,7 +43,7 @@ void gst_projectm_set_property(GObject *object, guint property_id,
 
   GstProjectM *plugin = GST_PROJECTM(object);
 
-  gst_projectm_base_set_property(object, &plugin->settings, property_id, value,
+  gst_projectm_base_set_property(object, &plugin->settings, &plugin->priv->base, property_id, value,
                                  pspec);
 }
 

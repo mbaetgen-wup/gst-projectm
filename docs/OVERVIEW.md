@@ -25,3 +25,5 @@ Each binary package is built in three variants: **static-gl**, **static-gles**, 
 
 - [Discord: tristancmoi](https://github.com/hashFactory)
 - [Discord: CodAv](https://github.com/kblaschke)
+- [Discord: mbaetgen](https://github.com/mbaetgen-wup/gst-projectm/network)
+- [Discord: nuess0r](https://github.com/nuess0r/gst-projectm)
