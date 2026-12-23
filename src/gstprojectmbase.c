@@ -307,44 +307,76 @@ void gst_projectm_base_set_property(GObject *object,
     priv->_preset_data = NULL;
 
     if (settings->preset_path != NULL && *settings->preset_path != '\0') {
-        GError *error = NULL;
-        gsize length = 0;
+      GError *error = NULL;
+      gsize length = 0;
 
-        if (!g_file_get_contents(settings->preset_path, &priv->_preset_data,
-                                 &length, &error)) {
-            GST_WARNING_OBJECT(object, "Could not load preset file: %s Error: %s",
-                               settings->preset_path, error->message);
-            g_clear_error(&error);
-            priv->_preset_data = NULL;
-        }
-        else {
-          GST_INFO_OBJECT(object, "Loaded preset file: %s",
-                          settings->preset_path);
-          priv->preset_changed = TRUE;
-        }
+      if (!g_file_get_contents(settings->preset_path, &priv->_preset_data,
+                               &length, &error)) {
+        GST_WARNING_OBJECT(object, "Could not load preset file: %s Error: %s",
+                           settings->preset_path, error->message);
+        g_clear_error(&error);
+        priv->_preset_data = NULL;
+      }
+      else {
+        GST_INFO_OBJECT(object, "Loaded preset file: %s",
+                        settings->preset_path);
+        priv->preset_changed = TRUE;
+      }
     }
     break;
   case PROP_TEXTURE_DIR_PATH:
     g_free(settings->texture_dir_path);
     settings->texture_dir_path = g_strdup(g_value_get_string(value));
+    if (priv->handle != NULL && settings->texture_dir_path != NULL &&
+        *settings->texture_dir_path != '\0') {
+      const gchar *texturePaths[1] = {settings->texture_dir_path};
+      projectm_set_texture_search_paths(priv->handle, texturePaths, 1);
+    }
     break;
   case PROP_BEAT_SENSITIVITY:
     settings->beat_sensitivity = g_value_get_float(value);
+    if (priv->handle != NULL) {
+      projectm_set_beat_sensitivity(priv->handle, settings->beat_sensitivity);
+    }
     break;
   case PROP_HARD_CUT_DURATION:
     settings->hard_cut_duration = g_value_get_double(value);
+    if (priv->handle != NULL) {
+      projectm_set_hard_cut_duration(priv->handle,
+                                     settings->hard_cut_duration);
+    }
     break;
   case PROP_HARD_CUT_ENABLED:
     settings->hard_cut_enabled = g_value_get_boolean(value);
+    if (priv->handle != NULL) {
+      projectm_set_hard_cut_enabled(priv->handle, settings->hard_cut_enabled);
+    }
     break;
   case PROP_HARD_CUT_SENSITIVITY:
     settings->hard_cut_sensitivity = g_value_get_float(value);
+    if (priv->handle != NULL) {
+      projectm_set_hard_cut_sensitivity(priv->handle,
+                                        settings->hard_cut_sensitivity);
+    }
     break;
   case PROP_SOFT_CUT_DURATION:
     settings->soft_cut_duration = g_value_get_double(value);
+    if (priv->handle != NULL) {
+      projectm_set_soft_cut_duration(priv->handle, settings->soft_cut_duration);
+    }
     break;
   case PROP_PRESET_DURATION:
     settings->preset_duration = g_value_get_double(value);
+    if (priv->handle != NULL) {
+      projectm_set_preset_duration(priv->handle, settings->preset_duration);
+
+      // Set preset duration, or set to in infinite duration if zero
+      if (settings->preset_duration > 0.0) {
+        projectm_set_preset_duration(priv->handle, settings->preset_duration);
+      } else {
+        projectm_set_preset_duration(priv->handle, 999999.0);
+      }
+    }
     break;
   case PROP_MESH_SIZE: {
     const gchar *meshSizeStr = g_value_get_string(value);
@@ -357,21 +389,39 @@ void gst_projectm_base_set_property(GObject *object,
       }
       g_strfreev(parts);
     }
+    if (priv->handle != NULL) {
+      projectm_set_mesh_size(priv->handle, settings->mesh_width,
+                             settings->mesh_height);
+    }
   } break;
   case PROP_ASPECT_CORRECTION:
     settings->aspect_correction = g_value_get_boolean(value);
+    if (priv->handle != NULL) {
+      projectm_set_aspect_correction(priv->handle,
+                                     settings->aspect_correction);
+    }
     break;
   case PROP_EASTER_EGG:
     settings->easter_egg = g_value_get_float(value);
+    if (priv->handle != NULL) {
+      projectm_set_easter_egg(priv->handle, settings->easter_egg);
+    }
     break;
   case PROP_PRESET_LOCKED:
     settings->preset_locked = g_value_get_boolean(value);
+    if (priv->handle != NULL) {
+      projectm_set_preset_locked(priv->handle, settings->preset_locked);
+    }
     break;
   case PROP_ENABLE_PLAYLIST:
     settings->enable_playlist = g_value_get_boolean(value);
     break;
   case PROP_SHUFFLE_PRESETS:
     settings->shuffle_presets = g_value_get_boolean(value);
+    if (priv->handle != NULL) {
+      projectm_playlist_set_shuffle(priv->playlist,
+                                    settings->shuffle_presets);
+    }
     break;
   case PROP_MIN_FPS: {
     gint num, denom;
